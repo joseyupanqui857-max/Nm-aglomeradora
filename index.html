@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NM Aglomeradora - Sistema de Control de Producción y Bodega</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --gold: #f59e0b;
+      --gold-dark: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --red: #dc2626;
+      --blue: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 48px;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff;
+      padding: 16px 20px;
+      border-bottom: 4px solid var(--gold);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: var(--gold);
+      color: var(--navy);
+      font-weight: 900;
+      font-size: 20px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .user-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .role-pill {
+      background: var(--gold);
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    .btn-navy {
+      background: var(--navy-2);
+      color: #fff;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-red {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 20px auto 0;
+      padding: 0 16px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--navy-2);
+      padding: 10px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: #e2e8f0;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--navy);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sheet-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sheet-nm {
+      background: var(--navy);
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 22px;
+      padding: 8px 14px;
+      border-radius: 8px;
+    }
+
+    .sheet-main-title {
+      background: var(--gold);
+      color: var(--navy);
+      font-weight: 900;
+      font-size: 20px;
+      padding: 4px 12px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .sheet-sub {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .meta-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .meta-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy-2);
+      text-transform: uppercase;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="password"],
+    select,
+    textarea {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid var(--gold);
+      border-color: var(--gold-dark);
+    }
+
+    .turno-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .turno-option {
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #fff;
+      border: none;
+    }
+
+    .turno-option.active {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+
+    th {
+      background: var(--gold);
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      padding: 10px 8px;
+      border: 1px solid #d97706;
+      text-align: center;
+    }
+
+    td {
+      border: 1px solid #e2e8f0;
+      padding: 6px 8px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    td input,
+    td select {
+      width: 100%;
+      text-align: center;
+      padding: 5px 6px;
+      font-size: 13px;
+    }
+
+    .total-row td {
+      background: var(--navy);
+      color: #fff;
+      font-weight: 800;
+      border-color: var(--navy-2);
+      padding: 10px 8px;
+    }
+
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .summary-box {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .summary-box label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .summary-box input {
+      width: 110px;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .footer-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .kpi-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--navy);
+      margin-top: 4px;
+    }
+
+    .bar-row {
+      margin-bottom: 14px;
+    }
+
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .bar-track {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 16px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      background: linear-gradient(90deg, var(--gold), var(--gold-dark));
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy);
+      color: #fff;
+      border-left: 4px solid var(--gold);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+      z-index: 1000;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media print {
+      .topbar,
+      .nav-tabs,
+      .actions-bar,
+      .footer-btns,
+      .btn {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .card {
+        box-shadow: none;
+        border: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">NM</div>
+        <div>
+          <div class="brand-title">NM AGLOMERADORA</div>
+          <div class="brand-sub">Sistema de Control de Producción y Bodega</div>
+        </div>
+      </div>
+      <div class="user-box">
+        <span id="currentUserLabel">Administrador General</span>
+        <span class="role-pill" id="currentRolePill">ADMINISTRADOR</span>
+        <button class="btn btn-outline" id="btnSwitchUser" onclick="openLoginModal()">Cambiar / Sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="reporte" onclick="switchTab('reporte')">Reporte Aglomerado</button>
+      <button class="tab-btn" data-tab="repesaje" onclick="switchTab('repesaje')">Repesaje y Merma</button>
+      <button class="tab-btn" data-tab="bodega" onclick="switchTab('bodega')">Bodega</button>
+      <button class="tab-btn" data-tab="semanales" onclick="switchTab('semanales')">Reportes Semanales</button>
+      <button class="tab-btn" data-tab="usuarios" onclick="switchTab('usuarios')">Usuarios</button>
+    </nav>
+
+    <!-- TAB 1: REPORTE AGLOMERADO -->
+    <section id="tab-reporte" class="tab-content">
+      <div class="card">
+        <div class="sheet-header">
+          <div class="sheet-title-wrap">
+            <div class="sheet-nm">NM</div>
+            <div>
+              <div class="sheet-main-title">AGLOMERADORA</div>
+              <div class="sheet-sub">REPORTE DE AGLOMERADO</div>
+            </div>
+          </div>
+          <button class="btn btn-outline" onclick="limpiarFormularioReporte()">Limpiar Hoja</button>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-box">
+            <span class="meta-label">Turno</span>
+            <div class="turno-toggle">
+              <button type="button" class="turno-option active" id="turnoDia" onclick="setTurno('Día')">Día</button>
+              <button type="button" class="turno-option" id="turnoNoche" onclick="setTurno('Noche')">Noche</button>
+            </div>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Fecha</span>
+            <input type="date" id="repFecha" onchange="recalcularTodo()" />
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Nombre de Operador</span>
+            <select id="repOperador" onchange="recalcularTodo()"></select>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Nombre de Ayudante</span>
+            <input type="text" id="repAyudante" placeholder="Nombre del ayudante" />
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Hora de Entrada</span>
+            <input type="text" id="repEntrada" placeholder="HH:MM (ej. 07:00)" />
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Hora de Salida</span>
+            <input type="text" id="repSalida" placeholder="HH:MM (ej. 19:00)" />
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Máquina #</span>
+            <input type="number" id="repMaquina" value="1" min="1" style="width:85px; text-align:center;" />
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Alta (Sacos) #</span>
+            <input type="number" id="repAltaSacos" value="0" min="0" style="width:85px; text-align:center;" />
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Esponja (Sacos) #</span>
+            <input type="number" id="repEsponjaSacos" value="0" min="0" style="width:85px; text-align:center;" />
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Baja (Sacos) #</span>
+            <input type="number" id="repBajaSacos" value="0" min="0" style="width:85px; text-align:center;" />
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Almuerzo</span>
+            <input type="text" id="repAlmuerzoHora" value="0" placeholder="0" style="width:120px; text-align:center; font-weight:700;" />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:50px;">#</th>
+                <th>Inicio Parada<br /><small>Hora</small></th>
+                <th>Final Parada<br /><small>Hora</small></th>
+                <th>Tiempo Parada<br /><small>Duración</small></th>
+                <th>Peso Esponja<br /><small>KL</small></th>
+                <th>Peso Alta<br /><small>KL</small></th>
+                <th>Peso Baja<br /><small>KL</small></th>
+                <th>Peso Total<br /><small>KL</small></th>
+              </tr>
+            </thead>
+            <tbody id="tbodyFilas"></tbody>
+            <tfoot>
+              <tr class="total-row">
+                <td colspan="3">TOTAL</td>
+                <td id="totParadaMin">0 min</td>
+                <td id="totEsponjaKl">0 KL</td>
+                <td id="totAltaKl">0 KL</td>
+                <td id="totBajaKl">0 KL</td>
+                <td id="totGeneralKl">0 KL</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="actions-bar">
+          <button type="button" class="btn btn-navy" onclick="agregarFilas(5)">+ Añadir más filas</button>
+          <span id="contadorFilasLabel" style="font-size:13px; color:var(--muted); font-weight:700;">Mostrando 17 filas</span>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <label style="display:block; font-size:12px; font-weight:800; color:var(--navy); margin-bottom:6px; text-transform:uppercase;">Novedades</label>
+          <textarea id="repNovedades" rows="3" style="width:100%;" placeholder="Escribe aquí cualquier novedad mecánica, de materia prima o del turno..."></textarea>
+        </div>
+
+        <div class="summary-strip">
+          <div class="summary-box">
+            <label for="repTotalSacos">TOTAL SACOS USADOS:</label>
+            <input type="number" id="repTotalSacos" value="0" min="0" />
+          </div>
+          <div class="summary-box">
+            <label for="repTotalAlmuerzos">TOTAL ALMUERZOS:</label>
+            <input type="number" id="repTotalAlmuerzos" value="0" min="0" placeholder="0" />
+          </div>
+        </div>
+
+        <div class="footer-btns">
+          <button type="button" class="btn btn-navy" onclick="guardarReporteDiario()">Guardar Reporte</button>
+          <button type="button" class="btn btn-green" onclick="compartirWhatsAppDiario()">Compartir en WhatsApp</button>
+          <button type="button" class="btn btn-outline" onclick="window.print()">Exportar / Imprimir</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px; font-size:17px;">Reportes Guardados Recientemente</h3>
+        <div class="table-wrap">
+          <table style="min-width:680px;">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Turno</th>
+                <th>Operador</th>
+                <th>Peso Total</th>
+                <th>Sacos</th>
+                <th>Almuerzos</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyReportesGuardados"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REPESAJE Y MERMA -->
+    <section id="tab-repesaje" class="tab-content hidden">
+      <div class="card">
+        <h2 style="margin-bottom:14px;">Control de Repesaje y Merma</h2>
+        <div class="meta-grid">
+          <div class="meta-box">
+            <span class="meta-label">Fecha</span>
+            <input type="date" id="repMermaFecha" />
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Operador</span>
+            <select id="repMermaOperador"></select>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Peso Inicial (KL)</span>
+            <input type="number" id="repMermaInicial" value="0" step="0.1" oninput="calcularMermaVista()" style="width:110px; text-align:center;" />
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Peso Repesado (KL)</span>
+            <input type="number" id="repMermaFinal" value="0" step="0.1" oninput="calcularMermaVista()" style="width:110px; text-align:center;" />
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Merma Calculada</div>
+            <div class="kpi-val" id="mermaPreviewKg">0.0 KL</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">% de Merma</div>
+            <div class="kpi-val" id="mermaPreviewPct">0.0%</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-navy" onclick="guardarRepesaje()">Registrar Repesaje</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Historial de Repesajes</h3>
+        <div class="table-wrap">
+          <table style="min-width:650px;">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Operador</th>
+                <th>Peso Inicial</th>
+                <th>Peso Repesado</th>
+                <th>Merma (KL)</th>
+                <th>%</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyRepesajes"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BODEGA -->
+    <section id="tab-bodega" class="tab-content hidden">
+      <div class="card">
+        <h2 style="margin-bottom:14px;">Control de Bodega / Inventario</h2>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Sacos Esponja en Bodega</div>
+            <div class="kpi-val" id="stockEsponja">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Sacos Alta en Bodega</div>
+            <div class="kpi-val" id="stockAlta">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Sacos Baja en Bodega</div>
+            <div class="kpi-val" id="stockBaja">0</div>
+          </div>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box">
+            <span class="meta-label">Material</span>
+            <select id="bodMaterial">
+              <option value="esponja">Esponja</option>
+              <option value="alta">Alta</option>
+              <option value="baja">Baja</option>
+            </select>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Movimiento</span>
+            <select id="bodTipo">
+              <option value="entrada">Entrada (+)</option>
+              <option value="salida">Salida (-)</option>
+            </select>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Cantidad de Sacos</span>
+            <input type="number" id="bodCantidad" value="10" min="1" style="width:100px; text-align:center;" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-gold" onclick="registrarMovimientoBodega()">Guardar Movimiento</button>
+      </div>
+    </section>
+
+    <!-- TAB 4: REPORTES SEMANALES POR OPERADOR -->
+    <section id="tab-semanales" class="tab-content hidden">
+      <div class="card">
+        <div class="actions-bar">
+          <div>
+            <h2 style="font-size:20px;">Reportes Semanales por Operador</h2>
+            <p style="font-size:13px; color:var(--muted);">Producción acumulada por semana de cada operador</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+            <div>
+              <label style="font-size:12px; font-weight:800; display:block; color:var(--navy);">Semana</label>
+              <select id="filtroSemana" onchange="renderReportesSemanales()"></select>
+            </div>
+            <div>
+              <label style="font-size:12px; font-weight:800; display:block; color:var(--navy);">Operador</label>
+              <select id="filtroOperadorSemanal" onchange="renderReportesSemanales()"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Producido (Semana)</div>
+            <div class="kpi-val" id="semTotalKg">0 KL</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Sacos Usados (Semana)</div>
+            <div class="kpi-val" id="semTotalSacos">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Merma Acumulada (Semana)</div>
+            <div class="kpi-val" id="semTotalMerma">0.0 KL</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Almuerzos (Semana)</div>
+            <div class="kpi-val" id="semTotalAlmuerzos">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:14px; font-size:17px;">Rendimiento Semanal por Operador</h3>
+        <div id="graficoOperadoresSemana"></div>
+      </div>
+
+      <div class="card">
+        <div class="actions-bar">
+          <h3 style="font-size:17px;">Tabla de Producción Semanal por Operador</h3>
+          <button type="button" class="btn btn-green" onclick="compartirWhatsAppSemanal()">Enviar Resumen Semanal por WhatsApp</button>
+        </div>
+        <div class="table-wrap">
+          <table style="min-width:860px;">
+            <thead>
+              <tr>
+                <th>Operador</th>
+                <th>Semana</th>
+                <th>Producción (KG)</th>
+                <th>Desglose (Esp / Alta / Baja)</th>
+                <th>Sacos</th>
+                <th>Merma (KG)</th>
+                <th>Almuerzos</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbodySemanalOperadores"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: USUARIOS -->
+    <section id="tab-usuarios" class="tab-content hidden">
+      <div class="card">
+        <h2 style="margin-bottom:14px;">Gestión de Usuarios y Operadores</h2>
+        <div class="meta-grid">
+          <div class="meta-box">
+            <span class="meta-label">Nombre Completo</span>
+            <input type="text" id="nuevoUsuarioNombre" placeholder="Ej. Pedro Gómez" />
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Usuario Login</span>
+            <input type="text" id="nuevoUsuarioLogin" placeholder="Ej. pedro" />
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Rol</span>
+            <select id="nuevoUsuarioRol">
+              <option value="OPERADOR">OPERADOR</option>
+              <option value="ADMINISTRADOR">ADMINISTRADOR</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn btn-navy" onclick="agregarUsuario()">Agregar Usuario</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Usuarios Registrados</h3>
+        <div class="table-wrap">
+          <table style="min-width:520px;">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Usuario</th>
+                <th>Rol</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyUsuarios"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL LOGIN -->
+  <div class="modal-backdrop" id="loginModal">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header">
+        <h3>Iniciar Sesión</h3>
+        <button class="btn btn-outline" onclick="closeLoginModal()">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label style="font-size:12px; font-weight:800; display:block; margin-bottom:4px;">Usuario</label>
+          <input type="text" id="loginUser" value="admin" style="width:100%;" />
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:800; display:block; margin-bottom:4px;">Contraseña</label>
+          <input type="password" id="loginPass" value="1234" style="width:100%;" />
+        </div>
+        <button class="btn btn-gold" onclick="doLogin()">Entrar al Sistema</button>
+        <div style="font-size:12px; color:var(--muted);">
+          Accesos rápidos: <strong>admin</strong> / 1234, <strong>carlos</strong> / 1234, <strong>luis</strong> / 1234
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DETALLE SEMANAL -->
+  <div class="modal-backdrop" id="detalleModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="detalleModalTitle">Detalle Semanal del Operador</h3>
+        <button class="btn btn-outline" onclick="closeDetalleModal()">✕</button>
+      </div>
+      <div id="detalleModalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'nm_aglomeradora_data_v1';
+
+    const defaultState = {
+      session: { name: 'Administrador General', username: 'admin', role: 'ADMINISTRADOR' },
+      users: [
+        { name: 'Administrador General', username: 'admin', role: 'ADMINISTRADOR' },
+        { name: 'Carlos Mendoza', username: 'carlos', role: 'OPERADOR' },
+        { name: 'Luis Pérez', username: 'luis', role: 'OPERADOR' },
+        { name: 'Juan Torres', username: 'juan', role: 'OPERADOR' }
+      ],
+      bodega: { esponja: 240, alta: 190, baja: 150 },
+      reportes: [
+        {
+          id: 'rep-1',
+          fecha: '2026-12-07',
+          turno: 'Día',
+          operador: 'Carlos Mendoza',
+          ayudante: 'Luis Pérez',
+          entrada: '07:00',
+          salida: '19:00',
+          maquina: 1,
+          almuerzoHora: '0',
+          totalSacos: 14,
+          totalAlmuerzos: 0,
+          novedades: 'Turno estable.',
+          totales: { paradaMin: 20, esponjaKl: 180, altaKl: 150, bajaKl: 110, generalKl: 440 }
+        },
+        {
+          id: 'rep-2',
+          fecha: '2026-12-08',
+          turno: 'Día',
+          operador: 'Carlos Mendoza',
+          ayudante: 'Luis Pérez',
+          entrada: '07:00',
+          salida: '19:00',
+          maquina: 1,
+          almuerzoHora: '0',
+          totalSacos: 16,
+          totalAlmuerzos: 0,
+          novedades: 'Sin novedades.',
+          totales: { paradaMin: 35, esponjaKl: 210, altaKl: 175, bajaKl: 125, generalKl: 510 }
+        },
+        {
+          id: 'rep-3',
+          fecha: '2026-12-08',
+          turno: 'Noche',
+          operador: 'Luis Pérez',
+          ayudante: 'Juan Torres',
+          entrada: '19:00',
+          salida: '07:00',
+          maquina: 1,
+          almuerzoHora: '0',
+          totalSacos: 12,
+          totalAlmuerzos: 0,
+          novedades: 'Operación continua.',
+          totales: { paradaMin: 15, esponjaKl: 140, altaKl: 130, bajaKl: 95, generalKl: 365 }
+        }
+      ],
+      repesajes: [
+        { id: 'mer-1', fecha: '2026-12-08', operador: 'Carlos Mendoza', inicial: 510, final: 498, merma: 12, pct: 2.4 },
+        { id: 'mer-2', fecha: '2026-12-08', operador: 'Luis Pérez', inicial: 365, final: 356, merma: 9, pct: 2.5 }
+      ]
+    };
+
+    let state = loadState();
+    let turnoActual = 'Día';
+    let numFilas = 17;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(defaultState), ...parsed };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.tab-content').forEach(sec => sec.classList.toggle('hidden', sec.id !== 'tab-' + tabName));
+      if (tabName === 'semanales') renderReportesSemanales();
+      if (tabName === 'bodega') renderBodega();
+      if (tabName === 'repesaje') renderRepesajes();
+      if (tabName === 'usuarios') renderUsuarios();
+    }
+
+    function setTurno(t) {
+      turnoActual = t;
+      document.getElementById('turnoDia').classList.toggle('active', t === 'Día');
+      document.getElementById('turnoNoche').classList.toggle('active', t === 'Noche');
+    }
+
+    function crearFilas(count) {
+      const tbody = document.getElementById('tbodyFilas');
+      tbody.innerHTML = '';
+      for (let i = 1; i <= count; i++) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${i}</strong></td>
+          <td><input type="text" class="ini-parada" placeholder="HH:MM" oninput="recalcularTodo()" /></td>
+          <td><input type="text" class="fin-parada" placeholder="HH:MM" oninput="recalcularTodo()" /></td>
+          <td class="dur-parada" style="font-weight:700;">—</td>
+          <td><input type="number" class="kl-esp" value="0" min="0" step="0.1" oninput="recalcularTodo()" /></td>
+          <td><input type="number" class="kl-alt" value="0" min="0" step="0.1" oninput="recalcularTodo()" /></td>
+          <td><input type="number" class="kl-baj" value="0" min="0" step="0.1" oninput="recalcularTodo()" /></td>
+          <td class="kl-row-tot" style="font-weight:800;">0</td>
+        `;
+        tbody.appendChild(tr);
+      }
+      document.getElementById('contadorFilasLabel').textContent = `Mostrando ${count} filas`;
+    }
+
+    function agregarFilas(extra) {
+      numFilas += extra;
+      crearFilas(numFilas);
+      recalcularTodo();
+    }
+
+    function parseHoraMin(str) {
+      if (!str || !/^\d{1,2}:\d{2}$/.test(str.trim())) return null;
+      const [h, m] = str.trim().split(':').map(Number);
+      if (h < 0 || h > 23 || m < 0 || m > 59) return null;
+      return h * 60 + m;
+    }
+
+    function recalcularTodo() {
+      let totParada = 0;
+      let totEsp = 0;
+      let totAlt = 0;
+      let totBaj = 0;
+      let totGen = 0;
+
+      document.querySelectorAll('#tbodyFilas tr').forEach(tr => {
+        const ini = parseHoraMin(tr.querySelector('.ini-parada').value);
+        const fin = parseHoraMin(tr.querySelector('.fin-parada').value);
+        const durCell = tr.querySelector('.dur-parada');
+
+        if (ini !== null && fin !== null) {
+          let diff = fin - ini;
+          if (diff < 0) diff += 1440;
+          totParada += diff;
+          durCell.textContent = `${diff} min`;
+        } else {
+          durCell.textContent = '—';
+        }
+
+        const esp = parseFloat(tr.querySelector('.kl-esp').value) || 0;
+        const alt = parseFloat(tr.querySelector('.kl-alt').value) || 0;
+        const baj = parseFloat(tr.querySelector('.kl-baj').value) || 0;
+        const rowSum = esp + alt + baj;
+
+        totEsp += esp;
+        totAlt += alt;
+        totBaj += baj;
+        totGen += rowSum;
+
+        tr.querySelector('.kl-row-tot').textContent = rowSum;
+      });
+
+      document.getElementById('totParadaMin').textContent = `${totParada} min`;
+      document.getElementById('totEsponjaKl').textContent = `${totEsp} KL`;
+      document.getElementById('totAltaKl').textContent = `${totAlt} KL`;
+      document.getElementById('totBajaKl').textContent = `${totBaj} KL`;
+      document.getElementById('totGeneralKl').textContent = `${totGen} KL`;
+
+      return { paradaMin: totParada, esponjaKl: totEsp, altaKl: totAlt, bajaKl: totBaj, generalKl: totGen };
+    }
+
+    function limpiarFormularioReporte() {
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('repFecha').value = today;
+      setTurno('Día');
+      document.getElementById('repAyudante').value = '';
+      document.getElementById('repEntrada').value = '';
+      document.getElementById('repSalida').value = '';
+      document.getElementById('repMaquina').value = '1';
+      document.getElementById('repAltaSacos').value = '0';
+      document.getElementById('repEsponjaSacos').value = '0';
+      document.getElementById('repBajaSacos').value = '0';
+      document.getElementById('repAlmuerzoHora').value = '0';
+      document.getElementById('repNovedades').value = '';
+      document.getElementById('repTotalSacos').value = '0';
+      document.getElementById('repTotalAlmuerzos').value = '0';
+      crearFilas(numFilas);
+      recalcularTodo();
+    }
+
+    function guardarReporteDiario() {
+      const totales = recalcularTodo();
+      const fecha = document.getElementById('repFecha').value || new Date().toISOString().slice(0, 10);
+      const operador = document.getElementById('repOperador').value;
+      const totalSacos = parseInt(document.getElementById('repTotalSacos').value, 10) || 0;
+      const totalAlmuerzos = parseInt(document.getElementById('repTotalAlmuerzos').value, 10) || 0;
+      const almuerzoHora = document.getElementById('repAlmuerzoHora').value || '0';
+
+      const nuevo = {
+        id: 'rep-' + Date.now(),
+        fecha,
+        turno: turnoActual,
+        operador,
+        ayudante: document.getElementById('repAyudante').value.trim(),
+        entrada: document.getElementById('repEntrada').value.trim(),
+        salida: document.getElementById('repSalida').value.trim(),
+        maquina: parseInt(document.getElementById('repMaquina').value, 10) || 1,
+        almuerzoHora,
+        totalSacos,
+        totalAlmuerzos,
+        novedades: document.getElementById('repNovedades').value.trim(),
+        totales
+      };
+
+      state.reportes.unshift(nuevo);
+      saveState();
+      renderReportesGuardados();
+      renderReportesSemanales();
+      showToast('Reporte guardado correctamente');
+    }
+
+    function eliminarReporte(id) {
+      state.reportes = state.reportes.filter(r => r.id !== id);
+      saveState();
+      renderReportesGuardados();
+      renderReportesSemanales();
+      showToast('Reporte eliminado');
+    }
+
+    function renderReportesGuardados() {
+      const tbody = document.getElementById('tbodyReportesGuardados');
+      tbody.innerHTML = '';
+      if (!state.reportes.length) {
+        tbody.innerHTML = '<tr><td colspan="7">No hay reportes registrados aún.</td></tr>';
+        return;
+      }
+      state.reportes.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${r.fecha}</td>
+          <td>${r.turno}</td>
+          <td><strong>${r.operador}</strong></td>
+          <td><strong>${r.totales.generalKl} KL</strong></td>
+          <td>${r.totalSacos}</td>
+          <td>${r.totalAlmuerzos}</td>
+          <td><button class="btn btn-red" style="padding:5px 10px; font-size:12px;" onclick="eliminarReporte('${r.id}')">Borrar</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function compartirWhatsAppDiario() {
+      const t = recalcularTodo();
+      const fecha = document.getElementById('repFecha').value;
+      const op = document.getElementById('repOperador').value;
+      const sacos = document.getElementById('repTotalSacos').value || '0';
+      const alm = document.getElementById('repTotalAlmuerzos').value || '0';
+      const almHora = document.getElementById('repAlmuerzoHora').value || '0';
+      const nov = document.getElementById('repNovedades').value.trim() || 'Sin novedades';
+
+      const msg = [
+        `*REPORTE AGLOMERADORA - NM*`,
+        `Fecha: ${fecha} | Turno: ${turnoActual}`,
+        `Operador: ${op}`,
+        `Almuerzo: ${almHora}`,
+        `Peso Total: ${t.generalKl} KL (Esp: ${t.esponjaKl} / Alta: ${t.altaKl} / Baja: ${t.bajaKl})`,
+        `Paradas: ${t.paradaMin} min`,
+        `Total Sacos Usados: ${sacos}`,
+        `Total Almuerzos: ${alm}`,
+        `Novedades: ${nov}`
+      ].join('\n');
+
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    function calcularMermaVista() {
+      const ini = parseFloat(document.getElementById('repMermaInicial').value) || 0;
+      const fin = parseFloat(document.getElementById('repMermaFinal').value) || 0;
+      const merma = Math.max(0, ini - fin);
+      const pct = ini > 0 ? ((merma / ini) * 100).toFixed(1) : '0.0';
+      document.getElementById('mermaPreviewKg').textContent = `${merma.toFixed(1)} KL`;
+      document.getElementById('mermaPreviewPct').textContent = `${pct}%`;
+    }
+
+    function guardarRepesaje() {
+      const fecha = document.getElementById('repMermaFecha').value || new Date().toISOString().slice(0, 10);
+      const operador = document.getElementById('repMermaOperador').value;
+      const inicial = parseFloat(document.getElementById('repMermaInicial').value) || 0;
+      const final = parseFloat(document.getElementById('repMermaFinal').value) || 0;
+      const merma = Math.max(0, inicial - final);
+      const pct = inicial > 0 ? Number(((merma / inicial) * 100).toFixed(1)) : 0;
+
+      state.repesajes.unshift({ id: 'mer-' + Date.now(), fecha, operador, inicial, final, merma, pct });
+      saveState();
+      renderRepesajes();
+      renderReportesSemanales();
+      showToast('Repesaje guardado');
+    }
+
+    function renderRepesajes() {
+      const tbody = document.getElementById('tbodyRepesajes');
+      tbody.innerHTML = '';
+      state.repesajes.forEach(m => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${m.fecha}</td>
+          <td><strong>${m.operador}</strong></td>
+          <td>${m.inicial} KL</td>
+          <td>${m.final} KL</td>
+          <td><strong>${m.merma.toFixed(1)} KL</strong></td>
+          <td>${m.pct}%</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function registrarMovimientoBodega() {
+      const mat = document.getElementById('bodMaterial').value;
+      const tipo = document.getElementById('bodTipo').value;
+      const cant = parseInt(document.getElementById('bodCantidad').value, 10) || 0;
+      if (cant <= 0) return;
+
+      if (tipo === 'entrada') {
+        state.bodega[mat] += cant;
+      } else {
+        state.bodega[mat] = Math.max(0, state.bodega[mat] - cant);
+      }
+      saveState();
+      renderBodega();
+      showToast('Inventario actualizado');
+    }
+
+    function renderBodega() {
+      document.getElementById('stockEsponja').textContent = state.bodega.esponja;
+      document.getElementById('stockAlta').textContent = state.bodega.alta;
+      document.getElementById('stockBaja').textContent = state.bodega.baja;
+    }
+
+    // Cálculo de clave semanal (Lunes a Domingo)
+    function getWeekInfo(dateStr) {
+      const d = new Date(dateStr + 'T12:00:00');
+      if (isNaN(d.getTime())) return { key: '2026-W49', label: 'Semana 49 (01 Dic - 07 Dic 2026)' };
+      const day = d.getDay();
+      const diffToMonday = (day === 0 ? -6 : 1 - day);
+      const monday = new Date(d);
+      monday.setDate(d.getDate() + diffToMonday);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+
+      const oneJan = new Date(monday.getFullYear(), 0, 1);
+      const weekNum = Math.ceil((((monday - oneJan) / 86400000) + oneJan.getDay() + 1) / 7);
+
+      const fmt = dt => dt.toLocaleDateString('es-EC', { day: '2-digit', month: 'short' });
+      const key = `${monday.getFullYear()}-W${String(weekNum).padStart(2, '0')}`;
+      return { key, label: `Semana ${weekNum} (${fmt(monday)} - ${fmt(sunday)} ${monday.getFullYear()})` };
+    }
+
+    function poblarSelectoresOperadores() {
+      const operadores = state.users.filter(u => u.role === 'OPERADOR').map(u => u.name);
+      const allNames = state.users.map(u => u.name);
+
+      ['repOperador', 'repMermaOperador'].forEach(id => {
+        const sel = document.getElementById(id);
+        const prev = sel.value;
+        sel.innerHTML = '';
+        allNames.forEach(n => {
+          const opt = document.createElement('option');
+          opt.value = n;
+          opt.textContent = n;
+          sel.appendChild(opt);
+        });
+        if (prev && allNames.includes(prev)) sel.value = prev;
+        else if (operadores.length) sel.value = operadores[0];
+      });
+
+      const filtroOp = document.getElementById('filtroOperadorSemanal');
+      const prevOp = filtroOp.value;
+      filtroOp.innerHTML = '<option value="ALL">Todos los operadores</option>';
+      operadores.forEach(op => {
+        const opt = document.createElement('option');
+        opt.value = op;
+        opt.textContent = op;
+        filtroOp.appendChild(opt);
+      });
+      if (prevOp) filtroOp.value = prevOp;
+    }
+
+    function poblarSelectorSemanas() {
+      const sel = document.getElementById('filtroSemana');
+      const prev = sel.value;
+      const weeksMap = new Map();
+
+      const currentWeek = getWeekInfo(new Date().toISOString().slice(0, 10));
+      weeksMap.set(currentWeek.key, currentWeek.label);
+
+      state.reportes.forEach(r => {
+        const w = getWeekInfo(r.fecha);
+        weeksMap.set(w.key, w.label);
+      });
+
+      sel.innerHTML = '';
+      Array.from(weeksMap.entries())
+        .sort((a, b) => b[0].localeCompare(a[0]))
+        .forEach(([key, label]) => {
+          const opt = document.createElement('option');
+          opt.value = key;
+          opt.textContent = label;
+          sel.appendChild(opt);
+        });
+
+      if (prev && weeksMap.has(prev)) sel.value = prev;
+      else if (state.reportes.length) sel.value = getWeekInfo(state.reportes[0].fecha).key;
+    }
+
+    function construirResumenSemanalPorOperador() {
+      const weekKey = document.getElementById('filtroSemana').value;
+      const opFilter = document.getElementById('filtroOperadorSemanal').value;
+      const weekLabel = document.getElementById('filtroSemana').selectedOptions[0]?.textContent || weekKey;
+
+      const operadoresLista = state.users
+        .filter(u => u.role === 'OPERADOR')
+        .map(u => u.name)
+        .filter(name => opFilter === 'ALL' || name === opFilter);
+
+      const mapa = new Map();
+      operadoresLista.forEach(name => {
+        mapa.set(name, {
+          operador: name,
+          weekKey,
+          weekLabel,
+          kgTotal: 0,
+          espKl: 0,
+          altKl: 0,
+          bajKl: 0,
+          sacos: 0,
+          mermaKg: 0,
+          almuerzos: 0,
+          reportes: []
+        });
+      });
+
+      state.reportes.forEach(r => {
+        if (getWeekInfo(r.fecha).key !== weekKey) return;
+        if (!mapa.has(r.operador)) return;
+        const item = mapa.get(r.operador);
+        item.kgTotal += r.totales.generalKl || 0;
+        item.espKl += r.totales.esponjaKl || 0;
+        item.altKl += r.totales.altaKl || 0;
+        item.bajKl += r.totales.bajaKl || 0;
+        item.sacos += r.totalSacos || 0;
+        item.almuerzos += r.totalAlmuerzos || 0;
+        item.reportes.push(r);
+      });
+
+      state.repesajes.forEach(m => {
+        if (getWeekInfo(m.fecha).key !== weekKey) return;
+        if (!mapa.has(m.operador)) return;
+        mapa.get(m.operador).mermaKg += m.merma || 0;
+      });
+
+      return Array.from(mapa.values());
+    }
+
+    function renderReportesSemanales() {
+      poblarSelectorSemanas();
+      const rows = construirResumenSemanalPorOperador();
+
+      const totKg = rows.reduce((acc, r) => acc + r.kgTotal, 0);
+      const totSacos = rows.reduce((acc, r) => acc + r.sacos, 0);
+      const totMerma = rows.reduce((acc, r) => acc + r.mermaKg, 0);
+      const totAlm = rows.reduce((acc, r) => acc + r.almuerzos, 0);
+
+      document.getElementById('semTotalKg').textContent = `${totKg} KL`;
+      document.getElementById('semTotalSacos').textContent = totSacos;
+      document.getElementById('semTotalMerma').textContent = `${totMerma.toFixed(1)} KL`;
+      document.getElementById('semTotalAlmuerzos').textContent = totAlm;
+
+      // Gráfico de barras semanal por operador
+      const chartEl = document.getElementById('graficoOperadoresSemana');
+      chartEl.innerHTML = '';
+      const maxKg = Math.max(1, ...rows.map(r => r.kgTotal));
+
+      rows.forEach(r => {
+        const pct = Math.round((r.kgTotal / maxKg) * 100);
+        const div = document.createElement('div');
+        div.className = 'bar-row';
+        div.innerHTML = `
+          <div class="bar-head">
+            <span>${r.operador}</span>
+            <span>${r.kgTotal} KL (${r.sacos} sacos)</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${pct}%;"></div>
+          </div>
+        `;
+        chartEl.appendChild(div);
+      });
+
+      // Tabla semanal por operador
+      const tbody = document.getElementById('tbodySemanalOperadores');
+      tbody.innerHTML = '';
+      rows.forEach((r, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${r.operador}</strong></td>
+          <td>${r.weekLabel}</td>
+          <td><strong>${r.kgTotal} KL</strong></td>
+          <td>${r.espKl} / ${r.altKl} / ${r.bajKl} KL</td>
+          <td>${r.sacos}</td>
+          <td>${r.mermaKg.toFixed(1)} KL</td>
+          <td>${r.almuerzos}</td>
+          <td style="display:flex; gap:6px; justify-content:center;">
+            <button class="btn btn-outline" style="padding:5px 10px; font-size:12px;" onclick="verDetalleOperadorSemanal(${idx})">Ver Detalle</button>
+            <button class="btn btn-green" style="padding:5px 10px; font-size:12px;" onclick="enviarOperadorSemanalWhatsApp(${idx})">WhatsApp</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function verDetalleOperadorSemanal(idx) {
+      const rows = construirResumenSemanalPorOperador();
+      const op = rows[idx];
+      if (!op) return;
+
+      document.getElementById('detalleModalTitle').textContent = `${op.operador} — ${op.weekLabel}`;
+      let html = `
+        <div class="kpi-grid" style="margin-top:0;">
+          <div class="kpi-card"><div class="kpi-label">Producción Semanal</div><div class="kpi-val">${op.kgTotal} KL</div></div>
+          <div class="kpi-card"><div class="kpi-label">Sacos Usados</div><div class="kpi-val">${op.sacos}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Merma Semanal</div><div class="kpi-val">${op.mermaKg.toFixed(1)} KL</div></div>
+          <div class="kpi-card"><div class="kpi-label">Almuerzos</div><div class="kpi-val">${op.almuerzos}</div></div>
+        </div>
+        <h4 style="margin-bottom:8px;">Turnos registrados en esta semana:</h4>
+      `;
+
+      if (!op.reportes.length) {
+        html += `<p style="color:var(--muted);">No hay reportes diarios registrados para este operador en esta semana.</p>`;
+      } else {
+        html += `<div class="table-wrap"><table style="min-width:480px;"><thead><tr><th>Fecha</th><th>Turno</th><th>Peso Total</th><th>Sacos</th><th>Novedades</th></tr></thead><tbody>`;
+        op.reportes.forEach(rep => {
+          html += `<tr><td>${rep.fecha}</td><td>${rep.turno}</td><td><strong>${rep.totales.generalKl} KL</strong></td><td>${rep.totalSacos}</td><td>${rep.novedades || '—'}</td></tr>`;
+        });
+        html += `</tbody></table></div>`;
+      }
+
+      document.getElementById('detalleModalBody').innerHTML = html;
+      document.getElementById('detalleModal').classList.add('show');
+    }
+
+    function closeDetalleModal() {
+      document.getElementById('detalleModal').classList.remove('show');
+    }
+
+    function enviarOperadorSemanalWhatsApp(idx) {
+      const rows = construirResumenSemanalPorOperador();
+      const op = rows[idx];
+      if (!op) return;
+      const msg = [
+        `*REPORTE SEMANAL POR OPERADOR - NM AGLOMERADORA*`,
+        `Operador: ${op.operador}`,
+        `Semana: ${op.weekLabel}`,
+        `Producción Total: ${op.kgTotal} KL`,
+        `Desglose: Esponja ${op.espKl} KL | Alta ${op.altKl} KL | Baja ${op.bajKl} KL`,
+        `Sacos Usados: ${op.sacos}`,
+        `Merma Semanal: ${op.mermaKg.toFixed(1)} KL`,
+        `Almuerzos: ${op.almuerzos}`
+      ].join('\n');
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    function compartirWhatsAppSemanal() {
+      const rows = construirResumenSemanalPorOperador();
+      const weekLabel = document.getElementById('filtroSemana').selectedOptions[0]?.textContent || '';
+      const lines = [`*RESUMEN SEMANAL DE PRODUCCIÓN - NM AGLOMERADORA*`, `Periodo: ${weekLabel}`, ''];
+      rows.forEach(r => {
+        lines.push(`• *${r.operador}*: ${r.kgTotal} KL | ${r.sacos} sacos | Merma: ${r.mermaKg.toFixed(1)} KL | Alm: ${r.almuerzos}`);
+      });
+      window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+    }
+
+    function agregarUsuario() {
+      const name = document.getElementById('nuevoUsuarioNombre').value.trim();
+      const username = document.getElementById('nuevoUsuarioLogin').value.trim().toLowerCase();
+      const role = document.getElementById('nuevoUsuarioRol').value;
+      if (!name || !username) {
+        showToast('Completa nombre y usuario');
+        return;
+      }
+      state.users.push({ name, username, role });
+      saveState();
+      document.getElementById('nuevoUsuarioNombre').value = '';
+      document.getElementById('nuevoUsuarioLogin').value = '';
+      poblarSelectoresOperadores();
+      renderUsuarios();
+      renderReportesSemanales();
+      showToast('Usuario agregado');
+    }
+
+    function renderUsuarios() {
+      const tbody = document.getElementById('tbodyUsuarios');
+      tbody.innerHTML = '';
+      state.users.forEach(u => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td><strong>${u.name}</strong></td><td>${u.username}</td><td><span class="role-pill">${u.role}</span></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openLoginModal() {
+      document.getElementById('loginModal').classList.add('show');
+    }
+
+    function closeLoginModal() {
+      document.getElementById('loginModal').classList.remove('show');
+    }
+
+    function doLogin() {
+      const uInput = document.getElementById('loginUser').value.trim().toLowerCase();
+      const found = state.users.find(u => u.username.toLowerCase() === uInput);
+      if (found) {
+        state.session = { name: found.name, username: found.username, role: found.role };
+      } else {
+        state.session = { name: uInput || 'Operador', username: uInput || 'op', role: 'OPERADOR' };
+      }
+      saveState();
+      actualizarCabeceraSesion();
+      closeLoginModal();
+      showToast(`Sesión iniciada como ${state.session.name}`);
+    }
+
+    function actualizarCabeceraSesion() {
+      document.getElementById('currentUserLabel').textContent = state.session.name;
+      document.getElementById('currentRolePill').textContent = state.session.role;
+    }
+
+    function init() {
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('repFecha').value = today;
+      document.getElementById('repMermaFecha').value = today;
+      crearFilas(numFilas);
+      poblarSelectoresOperadores();
+      actualizarCabeceraSesion();
+      recalcularTodo();
+      renderReportesGuardados();
+      renderBodega();
+      renderRepesajes();
+      renderUsuarios();
+      renderReportesSemanales();
+    }
+
+    init();
+  </script>
+</body>
+</html>
